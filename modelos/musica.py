@@ -1,7 +1,7 @@
 class Musica:
     nome = ''
     artista = ''
-    duracao = int
+    duracao = 0
 
 musica1 = Musica()
 musica1.nome = 'Bohemian Rhapsody'
