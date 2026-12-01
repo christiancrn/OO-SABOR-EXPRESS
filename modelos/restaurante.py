@@ -1,40 +1,61 @@
-from modelos.avaliacao import Avaliacao ##importação da classe Avaliação para ser utilizada na classe Restaurante
+from modelos.avaliacao import Avaliacao
+from modelos.cardapio.item_cardapio import ItemCardapio
 
-
-class Restaurante:#criação da classe Restaurante
+class Restaurante:
     restaurantes = []
 
-    def __init__(self, _nome, _categoria, ):                   #método construtor da classe Restaurante, onde são definidos os atributos nome, categoria, ativo e avaliação
-        self.nome = _nome.title()                              #o método title() é utilizado para formatar o nome do restaurante, deixando a primeira letra de cada palavra em maiúscula
-        self.categoria = _categoria.upper()                    #o método upper() é utilizado para formatar a categoria do restaurante, deixando todas as letras em maiúscula
-        self._ativo = False                                    #o atributo ativo é definido como False por padrão, indicando que o restaurante está inativo
-        self._avaliacao = []                                   #o atributo avaliação é definido como uma lista vazia, onde serão armazenadas as avaliações recebidas pelo restaurante
-        Restaurante.restaurantes.append(self)                  #a classe Restaurante possui um atributo de classe chamado restaurantes, que é uma lista onde serão armazenados todos os objetos do tipo Restaurante criados. No método construtor, cada vez que um novo restaurante é criado, ele é adicionado a essa lista utilizando o método append().
-
-    def __str__(self):                                         #método especial __str__ é definido para retornar uma string formatada com as informações do restaurante, incluindo nome, categoria e estado (ativo ou inativo)
-        return f'Restaurante: {self.nome} - Categoria: {self.categoria} - Ativo: {self.ativo}' #- Avaliação: {self.media_avaliacao} estrelas'
-     
-    @classmethod                                                #o método listar_restaurantes é definido como um método de classe utilizando o decorador @classmethod, o que significa que ele pode ser chamado diretamente na classe Restaurante, sem a necessidade de criar uma instância. Esse método percorre a lista de restaurantes armazenada no atributo de classe restaurantes e imprime as informações de cada restaurante, incluindo nome, categoria, estado (ativo ou inativo) e média de avaliação.
-    def listar_restaurantes(cls):                               #o parâmetro cls é utilizado para acessar o atributo de classe restaurantes, que contém a lista de todos os restaurantes criados. O método percorre essa lista utilizando um loop for e imprime as informações de cada restaurante formatadas em uma string.
-        for restaurante in cls.restaurantes:                    #o loop for percorre a lista de restaurantes armazenada no atributo de classe restaurantes, e para cada restaurante encontrado, ele imprime as informações formatadas utilizando o método __str__ definido anteriormente.
-            print(f'Restaurante: {restaurante.nome} - Categoria: {restaurante.categoria} - Ativo: {restaurante.ativo} - Avaliação: {restaurante.media_avaliacao} estrelas)')   #- A média de avaliação é calculada utilizando o método media_avaliacao, que é definido posteriormente na classe Restaurante. Ele percorre a lista de avaliações recebidas pelo restaurante e calcula a média das notas, retornando o resultado formatado com uma casa decimal.
-
-    @property                                                   #o método ativo é definido como uma propriedade utilizando o decorador @property, o que significa que ele pode ser acessado como um atributo, sem a necessidade de chamar o método como uma função. Esse método retorna uma string indicando se o restaurante está ativado ou inativo, com base no valor do atributo _ativo.
-    def ativo(self):                                            #o método ativo é definido como uma propriedade utilizando o decorador @property, o que significa que ele pode ser acessado como um atributo, sem a necessidade de chamar o método como uma função. Esse método retorna uma string indicando se o restaurante está ativado ou inativo, com base no valor do atributo _ativo.
-        return 'Ativado' if self._ativo else 'Inativo'          #o método retorna a string 'Ativado' se o atributo _ativo for True, indicando que o restaurante está ativado, e retorna 'Inativo' caso contrário, indicando que o restaurante está inativo.
+    def __init__(self, nome, categoria):
+        self._nome = nome.title()
+        self._categoria = categoria.upper()
+        self._ativo = False
+        self._avaliacao = []
+        self._cardapio = []
+        Restaurante.restaurantes.append(self)
     
-    def altera_estado(self):                                    #o método altera_estado é definido para alternar o estado do restaurante entre ativado e inativo. Ele utiliza a expressão self._ativo = not self._ativo para inverter o valor do atributo _ativo, ou seja, se o restaurante estiver ativado (True), ele será desativado (False), e vice-versa.
-        self._ativo = not self._ativo                           #o método altera_estado é definido para alternar o estado do restaurante entre ativado e inativo. Ele utiliza a expressão self._ativo = not self._ativo para inverter o valor do atributo _ativo, ou seja, se o restaurante estiver ativado (True), ele será desativado (False), e vice-versa.
+    def __str__(self):
+        return f'{self._nome} | {self._categoria}'
+    
+    @classmethod
+    def listar_restaurantes(cls):
+        print(f'{'Nome do restaurante'.ljust(25)} | {'Categoria'.ljust(25)} | {'Avaliação'.ljust(25)} |{'Status'}')
+        for restaurante in cls.restaurantes:
+            print(f'{restaurante._nome.ljust(25)} | {restaurante._categoria.ljust(25)} | {str(restaurante.media_avaliacoes).ljust(25)} |{restaurante.ativo}')
 
-    def receber_avaliacao(self, cliente, nota, comentario):     #o método receber_avaliacao é definido para receber uma avaliação do cliente, onde são passados como parâmetros o nome do cliente, a nota da avaliação e um comentário. Dentro do método, é criado um objeto do tipo Avaliacao utilizando os parâmetros recebidos, e esse objeto é adicionado à lista de avaliações do restaurante utilizando o método append().
-        avaliacao = Avaliacao(cliente, self, nota, comentario)  #o método receber_avaliacao é definido para receber uma avaliação do cliente, onde são passados como parâmetros o nome do cliente, a nota da avaliação e um comentário. Dentro do método, é criado um objeto do tipo Avaliacao utilizando os parâmetros recebidos, e esse objeto é adicionado à lista de avaliações do restaurante utilizando o método append().
-        self._avaliacao.append(avaliacao)                       #o método receber_avaliacao é definido para receber uma avaliação do cliente, onde são passados como parâmetros o nome do cliente, a nota da avaliação e um comentário. Dentro do método, é criado um objeto do tipo Avaliacao utilizando os parâmetros recebidos, e esse objeto é adicionado à lista de avaliações do restaurante utilizando o método append().
+    @property
+    def ativo(self):
+        return '⌧' if self._ativo else '☐'
+    
+    def alternar_estado(self):
+        self._ativo = not self._ativo
 
-    @property                                                   #o método media_avaliacao é definido como uma propriedade utilizando o decorador @property, o que significa que ele pode ser acessado como um atributo, sem a necessidade de chamar o método como uma função. Esse método calcula a média das avaliações recebidas pelo restaurante e retorna o resultado formatado com uma casa decimal.
-    def media_avaliacao(self):                                  #o método media_avaliacao é definido como uma propriedade utilizando o decorador @property, o que significa que ele pode ser acessado como um atributo, sem a necessidade de chamar o método como uma função. Esse método calcula a média das avaliações recebidas pelo restaurante e retorna o resultado formatado com uma casa decimal.
-        if not self._avaliacao:                                 #o método verifica se a lista de avaliações do restaurante está vazia utilizando a expressão if not self._avaliacao. Se a lista estiver vazia, ou seja, se o restaurante não tiver recebido nenhuma avaliação, o método retorna 0 como média de avaliação.
-            return 0                                            #o método verifica se a lista de avaliações do restaurante está vazia utilizando a expressão if not self._avaliacao. Se a lista estiver vazia, ou seja, se o restaurante não tiver recebido nenhuma avaliação, o método retorna 0 como média de avaliação.
-        soma_de_notas = sum(self._avaliacao[i]._nota for i in range(len(self._avaliacao)))#o método calcula a soma das notas das avaliações utilizando uma expressão de generator dentro da função sum(). Ele percorre a lista de avaliações do restaurante utilizando um loop for e acessa a nota de cada avaliação utilizando self._avaliacao[i]._nota, onde i é o índice da avaliação na lista. A função sum() retorna a soma total das notas.
-        media = round(soma_de_notas / len(self._avaliacao), 1)  #o método calcula a média das avaliações dividindo a soma das notas pelo número total de avaliações, que é obtido utilizando len(self._avaliacao). O resultado da divisão é arredondado para uma casa decimal utilizando a função round(), e o valor da média é armazenado na variável media.
-        return media                                            #o método retorna o valor da média de avaliação calculada, que é formatado com uma casa decimal.
+    def receber_avaliacao(self, cliente, nota):
+        if 0 < nota <= 5: 
+            avaliacao = Avaliacao(cliente, nota)
+            self._avaliacao.append(avaliacao)
+
+    @property
+    def media_avaliacoes(self):
+        if not self._avaliacao:
+            return '-'
+        soma_das_notas = sum(avaliacao._nota for avaliacao in self._avaliacao)
+        quantidade_de_notas = len(self._avaliacao)
+        media = round(soma_das_notas / quantidade_de_notas, 1)
+        return media
+
+    def adicionar_no_cardapio(self,item):
+        if isinstance(item,ItemCardapio):
+            self._cardapio.append(item)
+    
+    @property
+    def exibir_cardapio(self):
+        print(f'Cardapio do restaurante {self._nome}\n')
+        for i,item in enumerate(self._cardapio,start=1):
+            if hasattr(item,'descricao'):
+                mensagem_prato = f'{i}. Nome: {item._nome} | Preço: R${item._preco} | Descrição: {item.descricao}'
+                print(mensagem_prato)
+            else:
+                mensagem_bebida = f'{i}. Nome: {item._nome} | Preço: R${item._preco} | Tamanho: {item.tamanho}'
+                print(mensagem_bebida)
+
+
     
